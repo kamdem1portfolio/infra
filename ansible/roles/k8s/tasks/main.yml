@@ -1,0 +1,16 @@
+- name: Ajouter clé Kubernetes
+  apt_key:
+    url: https://packages.cloud.google.com/apt/doc/apt-key.gpg
+    state: present
+
+- name: Ajouter repo Kubernetes
+  apt_repository:
+    repo: "deb http://apt.kubernetes.io/ kubernetes-xenial main"
+
+- name: Initialiser le master
+  include_tasks: master.yml
+  when: inventory_hostname == groups['k8s_nodes'][0]
+
+- name: Joindre les workers
+  include_tasks: workers.yml
+  when: inventory_hostname != groups['k8s_nodes'][0]

@@ -1,0 +1,21 @@
+- name: Mise à jour des paquets
+  apt:
+    update_cache: yes
+    upgrade: dist
+
+- name: Installer outils de base
+  apt:
+    name:
+      - curl
+      - git
+      - apt-transport-https
+      - ca-certificates
+      - docker.io
+    state: present
+
+- name: Installer kubeadm, kubelet et kubectl
+  apt:
+    name:
+      - kubelet
+      - kubeadm
+    state: present

@@ -1,0 +1,5 @@
+---
+# Tâches pour joindre les workers
+
+- name: Joindre les workers au cluster
+  command: "{{ hostvars[groups['k8s_nodes'][0]].kube_join_cmd }}"

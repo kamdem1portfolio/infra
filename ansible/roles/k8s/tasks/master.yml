@@ -1,0 +1,40 @@
+---
+# Tâches pour initialiser le cluster sur le master
+- name: Installer kubectl (seulement sur le master)
+  apt:
+    name: kubectl
+    state: present
+
+- name: Créer dossier kubeadm config
+  file:
+    path: /etc/kubeadm
+    state: directory
+
+- name: Déployer fichier de config kubeadm
+  template:
+    src: kubeadm-config.yaml.j2
+    dest: /etc/kubeadm/kubeadm-config.yaml
+
+- name: Initialiser le cluster Kubernetes (master)
+  command: kubeadm init --config=/etc/kubeadm/kubeadm-config.yaml
+  args:
+    creates: /etc/kubernetes/admin.conf
+
+- name: Configurer kubectl pour root
+  copy:
+    src: /etc/kubernetes/admin.conf
+    dest: /root/.kube/config
+    remote_src: yes
+
+- name: Installer le CNI Calico
+  command: kubectl apply -f https://docs.projectcalico.org/manifests/calico.yaml
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
+
+- name: Générer la commande join
+  command: kubeadm token create --print-join-command
+  register: join_command
+
+- name: Sauvegarder la commande join
+  set_fact:
+    kube_join_cmd: "{{ join_command.stdout }}"
